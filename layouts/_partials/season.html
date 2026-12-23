@@ -1,0 +1,9 @@
+{{- /* Returns the Trophée season (a params.seasons entry) a submission date
+       falls in: the last season whose start (Paris midnight) is <= the date.
+       Dates before the first season's start count as the first season. */ -}}
+{{- $date := . }}
+{{- $found := index site.Params.seasons 0 }}
+{{- range site.Params.seasons }}
+    {{- if ge $date (time.AsTime .start "Europe/Paris") }}{{ $found = . }}{{ end }}
+{{- end }}
+{{- return $found -}}

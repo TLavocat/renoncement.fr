@@ -49,6 +49,20 @@
     white-space: nowrap;
 }
 
+/* Season chip in REX meta (cards, lists, single page) */
+.season-chip {
+    padding: 1px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.season-chip-current {
+    border-color: var(--sky-deep);
+    color: var(--sky-deep);
+    font-weight: 600;
+}
+
 /* End-of-season celebration, above the CTA */
 .season-banner {
     margin: 14px auto 18px;

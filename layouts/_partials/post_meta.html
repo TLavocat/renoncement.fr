@@ -1,7 +1,19 @@
 {{- /* Override of PaperMod's post_meta.html: REX footer shows the flight date
        (front-matter `flightdate`) and the submission date (`date` = Horodateur),
-       both numeric, on cards, lists and the single page. */ -}}
+       both numeric, on cards, lists and the single page — plus the Trophée
+       season the récit belongs to, so last season's récits don't read as
+       still in the running. */ -}}
 {{- $scratch := newScratch }}
+
+{{- if and (eq .Section "rex") (not .Date.IsZero) }}
+    {{- $season := partial "season.html" .Date }}
+    {{- $current := index (last 1 site.Params.seasons) 0 }}
+    {{- if eq $season.number $current.number }}
+        {{- $scratch.Add "meta" (slice (printf "<span class='season-chip season-chip-current'>Saison %d · en lice</span>" $season.number)) }}
+    {{- else }}
+        {{- $scratch.Add "meta" (slice (printf "<span class='season-chip'>Saison %d</span>" $season.number)) }}
+    {{- end }}
+{{- end }}
 
 {{- with .Params.flightdate }}
     {{- $scratch.Add "meta" (slice (printf "<span>Renoncement du %s</span>" .)) }}

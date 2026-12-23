@@ -565,5 +565,5 @@ class TestEligibleParticipants:
         assert set(participants) == {"early@example.org"}
 
     def test_season_start_is_read_from_hugo_config(self):
-        # Same date as the home page odds (params.season.start).
+        # Same date as the home page odds (last params.seasons entry).
         season_start(configured_season_start())
