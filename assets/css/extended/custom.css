@@ -34,6 +34,45 @@
     display: block;
 }
 
+/* Season label next to the home title */
+.season-tag {
+    display: inline-block;
+    margin-left: 12px;
+    padding: 2px 12px;
+    vertical-align: middle;
+    background: var(--sky-deep);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 0.45em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* End-of-season celebration, above the CTA */
+.season-banner {
+    margin: 14px auto 18px;
+    padding: 14px 20px;
+    max-width: 640px;
+    text-align: center;
+    background: linear-gradient(135deg, #fff4d6, #ffe3ec);
+    border: 1px solid #f2c46d;
+    border-radius: 12px;
+    color: #5a3d00;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.season-banner p {
+    margin: 4px 0 0;
+}
+
+.season-banner .season-banner-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
 /* Live odds callout under the home CTA */
 .odds-callout {
     margin: 16px auto 10px;

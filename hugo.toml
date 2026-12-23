@@ -54,6 +54,16 @@ Ce site existe pour inverser ça. Partage ton récit de renoncement et, en remer
 Au plaisir de te lire.
 """
 
+# Current Trophée season. The home counter and odds only count REX submitted
+# on or after `start` (Europe/Paris midnight); earlier ones belong to the
+# previous season, celebrated in a banner while `previousDrawn` is true.
+# Bump all four after each December draw.
+[params.season]
+number = 2
+year = 2027
+start = "2026-12-23"
+previousDrawn = true
+
 # Moderation report link, rendered in each REX page's meta block
 # (layouts/single.html). Empty entryId = identifiant shown without a link.
 [params.rexReport]
