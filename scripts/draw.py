@@ -11,9 +11,9 @@ logs of a public repo are world-readable.
     python scripts/draw.py --since 2026-12-23   # override the season start
 
 Only REX submitted on or after the current season start count. The start is
-read from hugo.toml (params.season.start) — the same date the home page odds
-use, so the draw pool matches what the site advertised. Use --since for a
-redraw after hugo.toml has already been bumped to the next season.
+read from hugo.toml (the last params.seasons entry) — the same date the home
+page odds use, so the draw pool matches what the site advertised. Use --since
+for a redraw after hugo.toml has already been bumped to the next season.
 
 Each participant's published REX count is converted to tickets with a
 diminishing-returns formula: entry n is worth 2 ** (1 - ceil(n / 3)) tickets
@@ -61,7 +61,7 @@ def season_start(day: str) -> datetime:
 
 def configured_season_start() -> str:
     with HUGO_CONFIG.open("rb") as f:
-        return tomllib.load(f)["params"]["season"]["start"]
+        return tomllib.load(f)["params"]["seasons"][-1]["start"]
 
 
 def ticket_value(n: int) -> float:

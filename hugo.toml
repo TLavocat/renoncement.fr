@@ -26,6 +26,8 @@ hideFooter = false
 comments = true
 mainSections = ["rex"]
 images = ["/img/og.jpg"]
+# Home banner thanking the previous Trophée season (see params.seasons below).
+celebratePreviousSeason = true
 
 # Fuse.js fuzzy search over titles, summaries and full récit content.
 [params.fuseOpts]
@@ -54,15 +56,22 @@ Ce site existe pour inverser ça. Partage ton récit de renoncement et, en remer
 Au plaisir de te lire.
 """
 
-# Current Trophée season. The home counter and odds only count REX submitted
-# on or after `start` (Europe/Paris midnight); earlier ones belong to the
-# previous season, celebrated in a banner while `previousDrawn` is true.
-# Bump all four after each December draw.
-[params.season]
+# Trophée seasons, oldest first; the LAST one is the current season. The home
+# counter/odds and scripts/draw.py only count REX submitted on or after its
+# `start` (Europe/Paris midnight). Every REX card is tagged with the season
+# its submission date falls in. After each December draw, append the next
+# season — the previous one is then celebrated on the home page while
+# params.celebratePreviousSeason is true.
+
+[[params.seasons]]
+number = 1
+year = 2026
+start = "2026-07-01"
+
+[[params.seasons]]
 number = 2
 year = 2027
 start = "2026-12-23"
-previousDrawn = true
 
 # Moderation report link, rendered in each REX page's meta block
 # (layouts/single.html). Empty entryId = identifiant shown without a link.

@@ -6,21 +6,27 @@
     <img class="home-banner" src="/img/banner-home.jpg"
          alt="Aile de parapente violette en vol devant la chaîne de Belledonne enneigée"
          width="1800" height="600">
+    {{- $seasons := site.Params.seasons }}
+    {{- $cur := index (last 1 $seasons) 0 }}
     <header class="entry-header">
-        <h1>{{ .Title | markdownify }}{{ with site.Params.season }}<span class="season-tag">saison {{ .number }}</span>{{ end }}</h1>
+        <h1>{{ .Title | markdownify }}<span class="season-tag">saison {{ $cur.number }}</span></h1>
     </header>
-    {{- /* Season split: REX dated (= submitted) before season.start ran in the
-           previous Trophée, already drawn; the counter below restarts at zero. */}}
+    {{- /* Season split: only REX dated (= submitted) on/after the current
+           season's start are in the running; the counter restarts at zero.
+           The previous season, already drawn, gets a thank-you banner. */}}
     {{- $rex := where site.RegularPages "Section" "rex" }}
-    {{- $start := time.AsTime site.Params.season.start "Europe/Paris" }}
-    {{- $season := where $rex "Date" "ge" $start }}
-    {{- $prev := sub (len $rex) (len $season) }}
-    {{- if and site.Params.season.previousDrawn (gt $prev 0) }}
+    {{- $season := where $rex "Date" "ge" (time.AsTime $cur.start "Europe/Paris") }}
+    {{- if and site.Params.celebratePreviousSeason (gt (len $seasons) 1) }}
+    {{- $p := index $seasons (sub (len $seasons) 2) }}
+    {{- $prev := 0 }}
+    {{- range $rex }}{{ if eq (partial "season.html" .Date).number $p.number }}{{ $prev = add $prev 1 }}{{ end }}{{ end }}
+    {{- if gt $prev 0 }}
     <div class="season-banner">
-        <p class="season-banner-title">🎉 Saison {{ sub site.Params.season.number 1 }} bouclée !</p>
-        <p><strong>{{ $prev }}</strong> récit{{ cond (ne $prev 1) "s" "" }} partagé{{ cond (ne $prev 1) "s" "" }}, et le Trophée {{ sub site.Params.season.year 1 }} a été tiré au sort. Merci à chaque pilote qui a pris le temps de raconter son renoncement&nbsp;: tous ces récits restent en ligne, plus bas.</p>
-        <p>Les compteurs sont remis à zéro&nbsp;: place à la saison {{ site.Params.season.number }} et au Trophée {{ site.Params.season.year }}&nbsp;!</p>
+        <p class="season-banner-title">🎉 Saison {{ $p.number }} bouclée !</p>
+        <p><strong>{{ $prev }}</strong> récit{{ cond (ne $prev 1) "s" "" }} partagé{{ cond (ne $prev 1) "s" "" }}, et le Trophée {{ $p.year }} a été tiré au sort. Merci à chaque pilote qui a pris le temps de raconter son renoncement&nbsp;: tous ces récits restent en ligne, plus bas.</p>
+        <p>Les compteurs sont remis à zéro&nbsp;: place à la saison {{ $cur.number }} et au Trophée {{ $cur.year }}&nbsp;!</p>
     </div>
+    {{- end }}
     {{- end }}
     {{- /* CTA right under the title: on phones the share button must be
            visible without scrolling past the intro. */}}
@@ -49,7 +55,7 @@
     {{- end }}
     <div class="odds-callout">
         <p>À ce jour, {{ $count | safeHTML }} en lice. En partageant le tien, tu aurais <strong>1 chance sur {{ add $n 1 }}</strong> de remporter le Trophée.</p>
-        <p class="odds-disclaimer">Chances estimées à cet instant : elles baissent à chaque nouveau récit publié, jusqu'au tirage de début décembre {{ site.Params.season.year }}.</p>
+        <p class="odds-disclaimer">Chances estimées à cet instant : elles baissent à chaque nouveau récit publié, jusqu'au tirage de début décembre {{ $cur.year }}.</p>
         <details class="odds-details">
             <summary>Voir le détail</summary>
             {{- /* Cumulative tickets are degressive (règlement §3); a new pilot's
@@ -66,7 +72,7 @@
         </details>
     </div>
     {{- else }}
-    <p class="odds-callout">Aucun récit en lice pour le Trophée {{ site.Params.season.year }} : sois le premier à le tenter, avec <strong>1 chance sur 1</strong> à cet instant&nbsp;!</p>
+    <p class="odds-callout">Aucun récit en lice pour le Trophée {{ $cur.year }} : sois le premier à le tenter, avec <strong>1 chance sur 1</strong> à cet instant&nbsp;!</p>
     {{- end }}
     <a class="scroll-hint" href="#recits">Derniers récits ↓</a>
     <div class="entry-content md-content">
