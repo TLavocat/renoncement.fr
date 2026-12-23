@@ -9,7 +9,7 @@
     {{- $seasons := site.Params.seasons }}
     {{- $cur := index (last 1 $seasons) 0 }}
     <header class="entry-header">
-        <h1>{{ .Title | markdownify }}<span class="season-tag">saison {{ $cur.number }}</span></h1>
+        <h1>{{ .Title | markdownify }}<span class="season-tag">saison {{ $cur.year }}</span></h1>
     </header>
     {{- /* Season split: only REX dated (= submitted) on/after the current
            season's start are in the running; the counter restarts at zero.
@@ -19,12 +19,12 @@
     {{- if and site.Params.celebratePreviousSeason (gt (len $seasons) 1) }}
     {{- $p := index $seasons (sub (len $seasons) 2) }}
     {{- $prev := 0 }}
-    {{- range $rex }}{{ if eq (partial "season.html" .Date).number $p.number }}{{ $prev = add $prev 1 }}{{ end }}{{ end }}
+    {{- range $rex }}{{ if eq (partial "season.html" .Date).year $p.year }}{{ $prev = add $prev 1 }}{{ end }}{{ end }}
     {{- if gt $prev 0 }}
     <div class="season-banner">
-        <p class="season-banner-title">🎉 Saison {{ $p.number }} bouclée !</p>
+        <p class="season-banner-title">🎉 Saison {{ $p.year }} bouclée !</p>
         <p><strong>{{ $prev }}</strong> récit{{ cond (ne $prev 1) "s" "" }} partagé{{ cond (ne $prev 1) "s" "" }}, et le Trophée {{ $p.year }} a été tiré au sort. Merci à chaque pilote qui a pris le temps de raconter son renoncement&nbsp;: tous ces récits restent en ligne, plus bas.</p>
-        <p>Les compteurs sont remis à zéro&nbsp;: place à la saison {{ $cur.number }} et au Trophée {{ $cur.year }}&nbsp;!</p>
+        <p>Les compteurs sont remis à zéro&nbsp;: place à la saison {{ $cur.year }}&nbsp;!</p>
     </div>
     {{- end }}
     {{- end }}
