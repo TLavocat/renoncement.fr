@@ -13,10 +13,13 @@
     </header>
     {{- /* Season split: only REX dated (= submitted) on/after the current
            season's start are in the running; the counter restarts at zero.
-           The previous season, already drawn, gets a thank-you banner. */}}
+           The previous season, already drawn, gets a thank-you banner until
+           the cutoff date or the Nth new récit (params.seasonCelebration). */}}
     {{- $rex := where site.RegularPages "Section" "rex" }}
     {{- $season := where $rex "Date" "ge" (time.AsTime $cur.start "Europe/Paris") }}
-    {{- if and site.Params.celebratePreviousSeason (gt (len $seasons) 1) }}
+    {{- $cel := site.Params.seasonCelebration }}
+    {{- $celUntil := time.AsTime (printf "%d-%s" $cur.year $cel.untilMonthDay) "Europe/Paris" }}
+    {{- if and $cel.enabled (gt (len $seasons) 1) (lt now $celUntil) (lt (len $season) $cel.maxNewRecits) }}
     {{- $p := index $seasons (sub (len $seasons) 2) }}
     {{- $prev := 0 }}
     {{- range $rex }}{{ if eq (partial "season.html" .Date).year $p.year }}{{ $prev = add $prev 1 }}{{ end }}{{ end }}
