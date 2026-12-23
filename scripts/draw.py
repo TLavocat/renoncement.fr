@@ -8,6 +8,12 @@ logs of a public repo are world-readable.
 
     python scripts/draw.py --dry-run   # ticket table only, no draw
     python scripts/draw.py             # the real draw
+    python scripts/draw.py --since 2026-12-23   # override the season start
+
+Only REX submitted on or after the current season start count. The start is
+read from hugo.toml (params.season.start) — the same date the home page odds
+use, so the draw pool matches what the site advertised. Use --since for a
+redraw after hugo.toml has already been bumped to the next season.
 
 Each participant's published REX count is converted to tickets with a
 diminishing-returns formula: entry n is worth 2 ** (1 - ceil(n / 3)) tickets
@@ -21,15 +27,20 @@ import hashlib
 import math
 import random
 import sys
+import tomllib
 from dataclasses import dataclass
+from datetime import date, datetime
+from pathlib import Path
 
 from sync import (
     REX_WORKSHEET,
     compute_rex_id,
     fetch_quarantined_ids,
+    TZ,
     fetch_rex_rows,
     get_spreadsheet,
     parse_row,
+    parse_timestamp,
 )
 
 # The form uses Google's verified email collection ("Adresse e-mail" column).
@@ -40,6 +51,17 @@ EMAIL_HEADERS = [
     "Adresse e-mail",
 ]
 FIRST_DATA_ROW = 2  # sheet row 1 is the header
+HUGO_CONFIG = Path(__file__).resolve().parent.parent / "hugo.toml"
+
+
+def season_start(day: str) -> datetime:
+    """Midnight Europe/Paris of a YYYY-MM-DD day, as the home page computes it."""
+    return datetime.combine(date.fromisoformat(day), datetime.min.time(), tzinfo=TZ)
+
+
+def configured_season_start() -> str:
+    with HUGO_CONFIG.open("rb") as f:
+        return tomllib.load(f)["params"]["season"]["start"]
 
 
 def ticket_value(n: int) -> float:
@@ -58,15 +80,20 @@ class Participant:
     count: int = 0
 
 
-def eligible_participants(raw_rows: list[dict], quarantined: set[str]) -> dict[str, Participant]:
+def eligible_participants(
+    raw_rows: list[dict], quarantined: set[str], since: datetime | None = None
+) -> dict[str, Participant]:
     """Group published REX rows by email. Keys are emails (never printed);
-    Participant carries only log-safe fields."""
+    Participant carries only log-safe fields. REX submitted before `since`
+    belong to a previous season and are ignored."""
     participants: dict[str, Participant] = {}
     for index, raw in enumerate(raw_rows):
         entry = parse_row(raw)
         if entry is None:
             continue
         if compute_rex_id(entry.timestamp_raw) in quarantined:
+            continue
+        if since is not None and parse_timestamp(entry.timestamp_raw) < since:
             continue
         email = next(
             (value for header in EMAIL_HEADERS if (value := raw.get(header, "").strip().lower())),
@@ -85,14 +112,18 @@ def eligible_participants(raw_rows: list[dict], quarantined: set[str]) -> dict[s
 
 def main() -> None:
     dry_run = "--dry-run" in sys.argv
+    since_arg = sys.argv[sys.argv.index("--since") + 1] if "--since" in sys.argv else None
+    since = season_start(since_arg or configured_season_start())
+    print(f"Season start: REX submitted on/after {since:%d/%m/%Y %H:%M %Z}"
+          f" ({'--since' if since_arg else 'hugo.toml'})")
 
     sheet = get_spreadsheet()
     raw_rows = fetch_rex_rows(sheet)
     quarantined = fetch_quarantined_ids(sheet)
-    participants = eligible_participants(raw_rows, quarantined)
+    participants = eligible_participants(raw_rows, quarantined, since)
 
     if not participants:
-        print("No eligible participants (no published REX with an email).")
+        print("No eligible participants (no published REX with an email this season).")
         sys.exit(0)
 
     emails = sorted(participants)
