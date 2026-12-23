@@ -8,10 +8,10 @@
 {{- if and (eq .Section "rex") (not .Date.IsZero) }}
     {{- $season := partial "season.html" .Date }}
     {{- $current := index (last 1 site.Params.seasons) 0 }}
-    {{- if eq $season.number $current.number }}
-        {{- $scratch.Add "meta" (slice (printf "<span class='season-chip season-chip-current'>Saison %d · en lice</span>" $season.number)) }}
+    {{- if eq $season.year $current.year }}
+        {{- $scratch.Add "meta" (slice (printf "<span class='season-chip season-chip-current'>Saison %d · en lice</span>" $season.year)) }}
     {{- else }}
-        {{- $scratch.Add "meta" (slice (printf "<span class='season-chip'>Saison %d</span>" $season.number)) }}
+        {{- $scratch.Add "meta" (slice (printf "<span class='season-chip'>Saison %d</span>" $season.year)) }}
     {{- end }}
 {{- end }}
 

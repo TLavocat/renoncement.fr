@@ -64,12 +64,10 @@ Au plaisir de te lire.
 # params.celebratePreviousSeason is true.
 
 [[params.seasons]]
-number = 1
 year = 2026
 start = "2026-07-01"
 
 [[params.seasons]]
-number = 2
 year = 2027
 start = "2026-12-23"
 
