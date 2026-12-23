@@ -9,7 +9,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import pytest
 
 import sync
-from draw import EMAIL_HEADERS, eligible_participants, ticket_value, tickets_for
+from draw import (
+    EMAIL_HEADERS,
+    configured_season_start,
+    eligible_participants,
+    season_start,
+    ticket_value,
+    tickets_for,
+)
 
 LEGACY_EMAIL_HEADER = EMAIL_HEADERS[1]
 OPTIONAL_EMAIL_HEADER = EMAIL_HEADERS[0]
@@ -542,3 +549,21 @@ class TestEligibleParticipants:
         ]
         participants = eligible_participants(rows, set())
         assert set(participants) == {"carol@example.org", "dave@example.org"}
+
+    def test_rex_before_season_start_do_not_count(self):
+        # Season starts 03/06 at midnight Paris: alice's two REX are last season's.
+        participants = eligible_participants(self.rows(), set(), season_start("2026-06-03"))
+        assert set(participants) == {"bob@example.org"}
+        assert participants["bob@example.org"].first_row == 4
+
+    def test_season_start_is_paris_midnight_inclusive(self):
+        rows = [
+            {**make_raw(timestamp="22/12/2026 23:59:59"), LEGACY_EMAIL_HEADER: "late@example.org"},
+            {**make_raw(timestamp="23/12/2026 00:00:00"), LEGACY_EMAIL_HEADER: "early@example.org"},
+        ]
+        participants = eligible_participants(rows, set(), season_start("2026-12-23"))
+        assert set(participants) == {"early@example.org"}
+
+    def test_season_start_is_read_from_hugo_config(self):
+        # Same date as the home page odds (params.season.start).
+        season_start(configured_season_start())
