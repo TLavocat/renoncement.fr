@@ -28,7 +28,7 @@
         <p class="season-banner-title">🎉 Saison {{ $p.year }} bouclée !</p>
         <p><strong>{{ $prev }}</strong> récit{{ cond (ne $prev 1) "s" "" }} partagé{{ cond (ne $prev 1) "s" "" }}, et le Trophée {{ $p.year }} a été tiré au sort.
         {{- with $p.winnerRex }}{{ with site.GetPage (printf "/rex/%s" .) }} Bravo à l'auteur·e du récit gagnant&nbsp;: <a href="{{ .RelPermalink }}">{{ .Title }}</a>&nbsp;!{{ else }}{{ warnf "seasons: winnerRex %q matches no published récit" $p.winnerRex }}{{ end }}{{ end }}
-        Merci à chaque pilote qui a pris le temps de raconter son renoncement.</p>
+        Merci à chaque pilote qui nous a raconté son histoire.</p>
     </div>
     {{- end }}
     {{- end }}
