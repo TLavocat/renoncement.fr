@@ -5,6 +5,9 @@ title = "renoncement.fr"
 theme = "PaperMod"
 timeZone = "Europe/Paris"
 enableRobotsTXT = true
+# Footer copyright (PaperMod defaults to "© <current year>"). Extend the
+# range when a new Trophée season starts.
+copyright = "© 2026 - 2027 [renoncement.fr](https://renoncement.fr/)"
 
 # Home also emits JSON — the Fuse.js search index consumed by /search/.
 [outputs]
