@@ -58,7 +58,8 @@ Au plaisir de te lire.
 # counter/odds and scripts/draw.py only count REX submitted on or after its
 # `start` (Europe/Paris midnight). Every REX card is tagged with the season
 # its submission date falls in. After each December draw, append the next
-# season — the previous one is then celebrated on the home page.
+# season — the previous one is then celebrated on the home page, with a link
+# to the winning récit once `winnerRex` is set on it.
 
 # The previous-season banner disappears at the first build on/after
 # `untilMonthDay` of the current season's year (Paris), or once the current
@@ -73,6 +74,9 @@ maxNewRecits = 5
 [[params.seasons]]
 year = 2026
 start = "2026-07-01"
+# rex_id of the winner's first récit (draw.py prints its sheet row; the id is
+# sha256(Horodateur)[:10], also the récit's URL slug). Linked from the banner.
+winnerRex = "ef41b9e4d8"
 
 [[params.seasons]]
 year = 2027
